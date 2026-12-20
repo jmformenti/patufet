@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fix: `/plan-issue` and `/split-issue` no longer trigger a permission prompt when they post
+  the plan and add the ready label. A generic approval of the plan (such as "Start the plan"
+  from a plan sidebar) did not authorize, for Claude Code's auto mode, an action that starts
+  the automatic implementation. Now such an approval only accepts the plan, and the command
+  asks one explicit question naming the posting and the label before doing them. Copy the
+  new `.claude/commands/plan-issue.md` and `split-issue.md` into an adopted repository by
+  hand.
 - Feat: the implementer works test first. It builds one behaviour at a time, with a failing test
   before the code that makes it pass, writes the tests the plan lists, starts a bug fix with a
   test that reproduces the bug, and commits only with green tests. The review also reports
