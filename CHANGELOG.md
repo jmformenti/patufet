@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Feat: the implementer works test first. It builds one behaviour at a time, with a failing test
+  before the code that makes it pass, writes the tests the plan lists, starts a bug fix with a
+  test that reproduces the bug, and commits only with green tests. The review also reports
+  tests that cannot fail, tests of internals instead of behaviour, mocks unlike the real
+  dependency and a bug fix without a test that reproduces it. fix-review and fix-e2e reproduce a
+  reported bug with a test before fixing it.
+
 ## v1.11.0 — 2026-11-21
 
 - **Breaking**: `java-version` and `node-version` are removed from `implement`, `fix-review` and

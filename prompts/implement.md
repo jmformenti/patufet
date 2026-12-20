@@ -13,9 +13,31 @@ CONTRIBUTING or README if present; default to English and Conventional Commits).
 
 - Work on the branch `{{branch}}`. If it already exists, inspect what it contains and continue
   from there when it is consistent with the plan; otherwise recreate it from the default branch.
-- Commit and push every time you complete a coherent part of the plan (e.g. the backend
-  changes, the translations, each group of components). If the run is interrupted, the work is
-  not lost and a later run can resume from the branch.
+- Commit and push every time you complete a coherent part of the plan with its tests green
+  (e.g. the backend changes, the translations, each group of components). Never commit a
+  failing test. If the run is interrupted, the work is not lost and a later run can resume
+  from the branch.
+
+## Test first
+
+Build the plan one behaviour at a time, in red → green cycles:
+
+1. Write one test for the next behaviour and run it: it must fail, for the reason you expect.
+2. Write only the code that makes it pass, and run the test again. Do not anticipate later
+   behaviours.
+3. When it is green, go on to the next behaviour.
+
+- Write the tests the plan lists, where it says. If it lists none, test each new behaviour
+  through the public interface it changes (an endpoint, a component, a public function), never
+  through private methods or internal state.
+- A bug fix starts with a test that reproduces the bug.
+- Take expected values from the plan, the issue or a worked example, never by recomputing them
+  the way the code does. Mock only external boundaries, and make each mock behave like the real
+  dependency.
+- A change with no behaviour to test (documentation, configuration, a pure rename) needs no new
+  test.
+- While you work, run the test you are on and the compiler or type checker often. Run the full
+  verification below once, at the end.
 
 ## Verification before opening a PR
 
