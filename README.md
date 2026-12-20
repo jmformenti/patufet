@@ -135,6 +135,11 @@ Then:
 Review, fix and e2e are jobs of one reusable workflow, `pull-request.yml`: your caller has two
 jobs, `implement` and `pull-request`.
 
+Every few merged PRs, run `/retro` from Claude Code. It reads the review reports of the latest
+PRs and proposes the checks, review rules or docs that would stop the same problems coming
+back; each proposal you accept becomes an issue. See
+[docs/customization.md](docs/customization.md#retro).
+
 The full state machine, markers and concurrency rules: [docs/architecture.md](docs/architecture.md).
 
 ## Configuration

@@ -315,6 +315,20 @@ tests his `tdd` (MIT).
 `bootstrap.sh` does not overwrite an existing copy, so a new version of the command reaches
 an adopted repository only when you copy it there.
 
+## `/retro`
+
+`templates/.claude/commands/retro.md` is a second command copied by `bootstrap.sh`. Run
+`/retro` (or `/retro 20`) from Claude Code every few merged PRs. It reads the review reports,
+the CI failures and the implementer's questions of the last merged PRs of the flow (10 by
+default), trusted comments only, and looks for the problems that come back. For each one it
+proposes the cheapest change that stops it: an automated check for a mechanical mistake, a rule
+in `.github/patufet/review.md` for a judgement call, a line in `.github/patufet/implement.md` or
+a pointer in `CLAUDE.md` for what the implementer keeps missing, or a question for
+`/plan-issue`. It changes nothing by itself: each proposal you accept becomes an issue, which
+goes through `/plan-issue`. It adapts Matt Pocock's
+[`retro`](https://github.com/mattpocock/skills) skill (MIT). Like `/plan-issue`, a new version
+reaches an adopted repository only when you copy it there.
+
 ## Versioning
 
 - `@v1` — moving tag, receives every release. Recommended.

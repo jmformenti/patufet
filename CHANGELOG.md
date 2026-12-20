@@ -15,6 +15,12 @@
   slices without blockers get the ready label; when you merge one, you label the slices it
   unblocked. Every plan now lists the acceptance criteria and the tests. Copy the new
   `.claude/commands/plan-issue.md` into an adopted repository by hand.
+- Feat: `/retro`, a new command copied by the bootstrap. It reads the review reports, CI
+  failures and implementer questions of the last merged PRs of the flow and proposes the
+  cheapest change that stops each problem that comes back: an automated check, a rule in
+  `.github/patufet/review.md`, a line in `.github/patufet/implement.md` or `CLAUDE.md`, or a
+  question for `/plan-issue`. Each accepted proposal becomes an issue. To use it in an adopted
+  repository, copy `.claude/commands/retro.md` there.
 
 ## v1.11.0 — 2026-11-21
 

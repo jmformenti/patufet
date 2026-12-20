@@ -27,7 +27,7 @@ README before the files go.
 
 ```bash
 git rm -r .github/workflows/patufet.yml .github/workflows/patufet-mention.yml \
-          .github/patufet .claude/commands/plan-issue.md
+          .github/patufet .claude/commands/plan-issue.md .claude/commands/retro.md
 ```
 
 If the caller used renamed labels (`label-*` inputs), note their names for the next step.

@@ -592,6 +592,7 @@ mkdir -p "$repo/.github/workflows"
   [ "$(grep -c 'language: "ca"$' "$caller")" = 2 ] && echo "ok   language filled in" || echo "FAIL language filled in"
   grep -qx '      e2e: true' "$caller" && echo "ok   e2e stage turned on" || echo "FAIL e2e stage turned on"
   [ -f .github/patufet/e2e-up.sh ] && echo "ok   e2e hooks copied" || echo "FAIL e2e hooks copied"
+  [ -f .claude/commands/plan-issue.md ] && [ -f .claude/commands/retro.md ] && echo "ok   the /plan-issue and /retro commands copied" || echo "FAIL the /plan-issue and /retro commands copied"
   grep -q 'label create pass' "$GH_STUB_LOG" && echo "FAIL existing label recreated" || echo "ok   existing label left untouched"
   [ "$(grep -c 'label create' "$GH_STUB_LOG")" = 7 ] && echo "ok   7 missing labels created" || echo "FAIL 7 missing labels created"
   # the owner edits the caller, then re-runs the bootstrap with other options

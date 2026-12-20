@@ -11,7 +11,7 @@
 | `.github/workflows/mention.yml` | reusable workflow | ad-hoc `@claude` interactions |
 | `prompts/*.md` | data | base prompts, rendered by `scripts/render-prompt.sh` |
 | `scripts/*.sh`, `scripts/trusted-comments.jq` | helpers | context gathering, plan/report/verdict extraction with trust filter, cycle count, the state after each stage (verdict label, next stage, hand-over to a person), job summary |
-| `templates/` | data | caller workflows, prompt extensions, e2e hooks, `/plan-issue` command |
+| `templates/` | data | caller workflows, prompt extensions, e2e hooks, `/plan-issue` and `/retro` commands |
 | `tests/` | tests | offline tests of the scripts and the bootstrap, run by `self-check.yml` |
 
 Why it is built this way: [decisions.md](decisions.md).
