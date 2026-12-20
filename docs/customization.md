@@ -291,12 +291,26 @@ More examples (Node, Java) in
 `templates/.claude/commands/plan-issue.md` is a Claude Code slash command copied into the
 consumer repository by `bootstrap.sh`. It looks up the facts in the code itself and asks you
 only the decisions the issue leaves open, in rounds, each with a recommended answer; a clear
-issue gets no questions. It drafts the plan with a `### Decisions` section, so the implementer
-does not stop on them, and only on your explicit confirmation posts it (with the
-`<!-- patufet:plan -->` marker) and adds the ready label (`ready-to-implement`, or the
-`label-ready` of the caller). Run again after `to-refine`, it starts from the implementer's
-question. The rounds adapt the method of Matt Pocock's
-[`grilling`](https://github.com/mattpocock/skills) skill (MIT).
+issue gets no questions. Then it checks the size with you:
+
+- **A change that fits one PR** gets a plan with the acceptance criteria, the tests (each
+  behaviour and the public interface it is tested through; for a bug, first the test that
+  reproduces it) and a `### Decisions` section, so the implementer does not stop on them.
+- **A bigger one** (several behaviours that could each ship alone, or more than about 500
+  lines) is split into vertical slices: small changes through every layer that each work on
+  their own. Once you approve the list, the issue gets a spec comment (`<!-- patufet:spec -->`)
+  and each slice becomes a sub-issue with its blockers (`gh issue create --parent
+  --blocked-by`) and a plan of its own. A slice's plan repeats the decisions it needs and
+  names files only where a decision fixes them, because the implementer reads only that plan,
+  and the code changes while earlier slices are merged.
+
+Only on your explicit confirmation does it post the plans (with the `<!-- patufet:plan -->`
+marker) and add the ready label (`ready-to-implement`, or the `label-ready` of the caller),
+on a split only to the slices without blockers. When you merge a slice, you add the label to
+the slices it unblocked; the parent issue shows them. Run again after `to-refine`, it starts
+from the implementer's question. The rounds adapt the method of Matt Pocock's
+[`grilling`](https://github.com/mattpocock/skills) skill, the slices his `to-tickets` and the
+tests his `tdd` (MIT).
 
 `bootstrap.sh` does not overwrite an existing copy, so a new version of the command reaches
 an adopted repository only when you copy it there.

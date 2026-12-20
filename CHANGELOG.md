@@ -8,6 +8,13 @@
   tests that cannot fail, tests of internals instead of behaviour, mocks unlike the real
   dependency and a bug fix without a test that reproduces it. fix-review and fix-e2e reproduce a
   reported bug with a test before fixing it.
+- Feat: `/plan-issue` keeps pull requests small. After settling the decisions it checks the
+  size with you. An issue that does not fit one PR is split into vertical slices, created as
+  sub-issues with their blockers (`gh issue create --parent --blocked-by`), each with a
+  self-contained plan, and the parent issue gets a `<!-- patufet:spec -->` comment. Only the
+  slices without blockers get the ready label; when you merge one, you label the slices it
+  unblocked. Every plan now lists the acceptance criteria and the tests. Copy the new
+  `.claude/commands/plan-issue.md` into an adopted repository by hand.
 
 ## v1.11.0 — 2026-11-21
 

@@ -269,3 +269,23 @@ patufet knows no technology, and one input per language would never cover tools 
 path is fixed because `uses:` takes no expression. It is the PR's version only where the PR's
 code runs anyway (fix-review for trusted authors, e2e). `java-version` / `node-version` were
 deprecated in v1.10.0 and removed in v1.11.0, once the consumers had moved.
+
+## 14. Matt Pocock's flow, adapted: small issues and tests first
+
+**Context.** Big issues cost more review. In the 28 PRs Claude opened in three consumers from
+September to December 2026, 5 of the 6 largest (850 to 1,460 changed lines) needed 3 to 5
+review cycles, and 17 of the 18 under 450 lines needed 1 or 2. Matt Pocock's skills
+(github.com/mattpocock/skills, MIT) split the work into vertical slices (`to-tickets`) and
+build it test first (`tdd`). **Decision.** patufet adapts the methods in its own words, with
+credit, as it did with `grilling` in v1.9.0, and does not call the skills. They are not in the
+consumer repositories, their names change, they need a setup of their own, and `to-tickets`
+labels its tickets `ready-for-agent` without a plan. `/plan-issue` splits an issue that does not
+fit one PR into sub-issues with native blockers, each with a self-contained plan, since the
+implementer reads only its own plan. The implement prompt works red → green. **Rejected.**
+Starting the next slice automatically when one is merged: a label set with `GITHUB_TOKEN`
+starts nothing (decision 11), so it needs a job on `issues: closed` that calls implement. It
+waits until the manual way has proved itself. The integration branch of Matt's
+`implement-spec`: it ends in one big PR, the review this decision avoids. His `code-review` with
+parallel sub-agents: see decision 6. **Consequences.** The person who merges a slice also
+starts the next ones. A new version of `/plan-issue` reaches an adopted repository only when it
+is copied there.
