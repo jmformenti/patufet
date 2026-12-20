@@ -293,24 +293,29 @@ consumer repository by `bootstrap.sh`. It looks up the facts in the code itself 
 only the decisions the issue leaves open, in rounds, each with a recommended answer; a clear
 issue gets no questions. Then it checks the size with you:
 
-- **A change that fits one PR** gets a plan with the acceptance criteria, the tests (each
-  behaviour and the public interface it is tested through; for a bug, first the test that
-  reproduces it) and a `### Decisions` section, so the implementer does not stop on them.
+- **A change that fits one PR** gets a plan with the acceptance criteria, the tests and a
+  `### Decisions` section, so the implementer does not stop on them. The tests go through as
+  few seams as possible (the public interfaces where the behaviour can be observed: an
+  endpoint, a component), as high as possible and existing ones first, and the plan names the
+  existing tests to follow. For a bug, the first test reproduces it. A new seam is asked as a
+  decision, and the implementer writes its tests at the seams of the plan.
 - **A bigger one** (several behaviours that could each ship alone, or more than about 500
   lines) is split into vertical slices: small changes through every layer that each work on
-  their own. Once you approve the list, the issue gets a spec comment (`<!-- patufet:spec -->`)
-  and each slice becomes a sub-issue with its blockers (`gh issue create --parent
-  --blocked-by`) and a plan of its own. A slice's plan repeats the decisions it needs and
-  names files only where a decision fixes them, because the implementer reads only that plan,
-  and the code changes while earlier slices are merged.
+  their own. Once you approve the user stories and the slices, each slice covering some of
+  the stories and every story covered, the issue gets a spec comment (`<!-- patufet:spec -->`:
+  problem, solution, stories, decisions, testing decisions, out of scope) and each slice
+  becomes a sub-issue with its blockers (`gh issue create --parent --blocked-by`) and a plan of
+  its own. A slice's plan repeats the stories it covers and the decisions it needs, and names
+  files only where a decision fixes them, because the implementer reads only that plan, and
+  the code changes while earlier slices are merged.
 
 Only on your explicit confirmation does it post the plans (with the `<!-- patufet:plan -->`
 marker) and add the ready label (`ready-to-implement`, or the `label-ready` of the caller),
 on a split only to the slices without blockers. When you merge a slice, you add the label to
 the slices it unblocked; the parent issue shows them. Run again after `to-refine`, it starts
 from the implementer's question. The rounds adapt the method of Matt Pocock's
-[`grilling`](https://github.com/mattpocock/skills) skill, the slices his `to-tickets` and the
-tests his `tdd` (MIT).
+[`grilling`](https://github.com/mattpocock/skills) skill, the spec his `to-spec`, the slices his
+`to-tickets` and the tests his `tdd` (MIT).
 
 `bootstrap.sh` does not overwrite an existing copy, so a new version of the command reaches
 an adopted repository only when you copy it there.
