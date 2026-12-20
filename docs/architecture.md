@@ -11,7 +11,7 @@
 | `.github/workflows/mention.yml` | reusable workflow | ad-hoc `@claude` interactions |
 | `prompts/*.md` | data | base prompts, rendered by `scripts/render-prompt.sh` |
 | `scripts/*.sh`, `scripts/trusted-comments.jq` | helpers | context gathering, plan/report/verdict extraction with trust filter, cycle count, the state after each stage (verdict label, next stage, hand-over to a person), job summary |
-| `templates/` | data | caller workflows, prompt extensions, e2e hooks, `/plan-issue` and `/retro` commands |
+| `templates/` | data | caller workflows, prompt extensions, e2e hooks, `/plan-issue`, `/split-issue` and `/retro` commands |
 | `tests/` | tests | offline tests of the scripts and the bootstrap, run by `self-check.yml` |
 
 Why it is built this way: [decisions.md](decisions.md).
@@ -45,8 +45,8 @@ flowchart LR
     end
 ```
 
-An issue too big for one PR is split by `/plan-issue` into sub-issues, the vertical slices,
-with their blockers and a plan each. The parent gets a `<!-- patufet:spec -->` comment and no
+An issue too big for one PR goes from `/plan-issue` to `/split-issue`, which splits it into
+sub-issues, the vertical slices, with their blockers and a plan each. The parent gets a `<!-- patufet:spec -->` comment and no
 label. Each slice goes through the states above, and a person adds the ready label to the
 slices that a merge unblocks (decision 14).
 
@@ -120,7 +120,7 @@ the human text:
 | Marker | Written by | Read by |
 |---|---|---|
 | `<!-- patufet:plan -->` | you (`/plan-issue`) | implement, review, e2e (`scripts/find-plan.sh`) |
-| `<!-- patufet:spec -->` | you (`/plan-issue`, on the parent of a split issue) | `/plan-issue`, when it plans one of the slices; no workflow |
+| `<!-- patufet:spec -->` | you (`/split-issue`, on the parent of a split issue) | `/plan-issue`, when it plans one of the slices; no workflow |
 | `<!-- patufet:review cycle=N verdict=V -->` | reviewer | review (fallback verdict), fix-review, cycle counter |
 | `<!-- patufet:e2e run=ID.ATTEMPT verdict=V -->` | e2e tester | e2e (fallback verdict), fix-e2e (the report to apply after a failed e2e) |
 

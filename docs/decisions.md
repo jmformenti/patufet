@@ -280,9 +280,11 @@ review cycles, and 17 of the 18 under 450 lines needed 1 or 2. Matt Pocock's ski
 turn the mistakes that come back into checks and rules (`retro`). **Decision.** patufet adapts the methods in its own words, with
 credit, as it did with `grilling` in v1.9.0, and does not call the skills. They are not in the
 consumer repositories, their names change, they need a setup of their own, and `to-tickets`
-labels its tickets `ready-for-agent` without a plan. `/plan-issue` splits an issue that does not
-fit one PR into sub-issues with native blockers, each with a self-contained plan, since the
-implementer reads only its own plan. Every plan names the test seams, agreed with the person
+labels its tickets `ready-for-agent` without a plan. `/plan-issue` hands an issue that does not
+fit one PR to `/split-issue`, which splits it into sub-issues with native blockers, each with a
+self-contained plan, since the implementer reads only its own plan. The split is a command of
+its own so that the common case, a small issue, does not carry its steps: in one file the
+command had grown to 1,355 words. Every plan names the test seams, agreed with the person
 because the implementer in CI cannot ask. The implement prompt works red → green. `/retro` is a
 local command: it proposes changes to the environment from the review reports and applies
 none. **Rejected.**
@@ -291,5 +293,5 @@ starts nothing (decision 11), so it needs a job on `issues: closed` that calls i
 waits until the manual way has proved itself. The integration branch of Matt's
 `implement-spec`: it ends in one big PR, the review this decision avoids. His `code-review` with
 parallel sub-agents: see decision 6. **Consequences.** The person who merges a slice also
-starts the next ones. A new version of `/plan-issue` or `/retro` reaches an adopted repository
-only when it is copied there.
+starts the next ones. A new version of the commands reaches an adopted repository only when it
+is copied there.

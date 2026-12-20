@@ -9,14 +9,16 @@
   dependency and a bug fix without a test that reproduces it. fix-review and fix-e2e reproduce a
   reported bug with a test before fixing it.
 - Feat: `/plan-issue` keeps pull requests small. After settling the decisions it checks the
-  size with you. An issue that does not fit one PR is split into vertical slices, created as
-  sub-issues with their blockers (`gh issue create --parent --blocked-by`), each with a
-  self-contained plan, and the parent issue gets a `<!-- patufet:spec -->` comment. Only the
-  slices without blockers get the ready label; when you merge one, you label the slices it
-  unblocked. Every plan now lists the acceptance criteria and the tests, at as few and as high
-  seams as possible, existing ones first, with the existing tests to follow; a new seam is
-  asked as a decision. The spec of a split issue lists the user stories, and each slice the
-  stories it covers. Copy the new `.claude/commands/plan-issue.md` into an adopted repository
+  size with you. Every plan now lists the acceptance criteria and the tests, at as few and as
+  high seams as possible, existing ones first, with the existing tests to follow; a new seam
+  is asked as a decision.
+- Feat: `/split-issue`, a new command copied by the bootstrap, which `/plan-issue` goes on to
+  when an issue does not fit one PR (it can also be run directly). It lists the user stories
+  and splits the change into vertical slices, created as sub-issues with their blockers
+  (`gh issue create --parent --blocked-by`), each covering some of the stories and with a
+  self-contained plan; the parent issue gets a `<!-- patufet:spec -->` comment. Only the slices
+  without blockers get the ready label; when you merge one, you label the slices it unblocked.
+  Copy the new `.claude/commands/plan-issue.md` and `split-issue.md` into an adopted repository
   by hand.
 - Feat: `/retro`, a new command copied by the bootstrap. It reads the review reports, CI
   failures and implementer questions of the last merged PRs of the flow and proposes the

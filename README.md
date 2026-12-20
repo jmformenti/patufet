@@ -79,10 +79,10 @@ label is `pass` (or `needs-human-review` after the cycle limit, which mentions y
 reviewer). With the e2e stage enabled, `pass` also runs the live test. Open the PR on
 GitHub: its label tells you where it is.
 
-An issue too big for one PR is split first. `/plan-issue` proposes vertical slices: small
-changes that each work on their own. Once you approve them, it creates them as sub-issues with
-their blockers, each with its own plan, and labels only the ones that are not blocked. When you
-merge a slice, label the slices it unblocked.
+An issue too big for one PR is split first: `/plan-issue` goes on to `/split-issue`, which
+proposes vertical slices, small changes that each work on their own. Once you approve them, it
+creates them as sub-issues with their blockers, each with its own plan, and labels only the
+ones that are not blocked. When you merge a slice, label the slices it unblocked.
 
 A draft PR and the issue labelled `to-refine` mean the implementer has a question: answer
 it by running `/plan-issue 42` again, which starts from that question and updates the plan;

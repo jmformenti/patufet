@@ -68,8 +68,7 @@ Then, for each case that applies, do the following and mention it in your final 
   say to run checks the agents' work.
 
 Files the bootstrap would create that already exist (`.github/patufet/*`,
-`.claude/commands/plan-issue.md`, `.claude/commands/retro.md`) are kept as they are; no action
-needed.
+`.claude/commands/*.md`) are kept as they are; no action needed.
 
 ## 3. Install
 
@@ -79,8 +78,8 @@ bash <(curl -sSL https://raw.githubusercontent.com/jmformenti/patufet/v1/scripts
 ```
 
 It is idempotent and never modifies an existing file or label. It copies the caller workflows,
-the prompt extension files and the `/plan-issue` and `/retro` commands, creates the eight flow
-labels and checks for the secret. Read its output: the final "Next steps" block and any
+the prompt extension files and the `/plan-issue`, `/split-issue` and `/retro` commands, creates
+the eight flow labels and checks for the secret. Read its output: the final "Next steps" block and any
 `WARNING`.
 
 ## 4. Fill in what the bootstrap cannot infer

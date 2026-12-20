@@ -286,38 +286,42 @@ More examples (Node, Java) in
 
 `java-version` / `node-version` are gone since v1.11.0: see [migration.md](migration.md).
 
-## `/plan-issue`
+## `/plan-issue` and `/split-issue`
 
 `templates/.claude/commands/plan-issue.md` is a Claude Code slash command copied into the
 consumer repository by `bootstrap.sh`. It looks up the facts in the code itself and asks you
 only the decisions the issue leaves open, in rounds, each with a recommended answer; a clear
-issue gets no questions. Then it checks the size with you:
+issue gets no questions. Then it checks the size with you.
 
-- **A change that fits one PR** gets a plan with the acceptance criteria, the tests and a
-  `### Decisions` section, so the implementer does not stop on them. The tests go through as
-  few seams as possible (the public interfaces where the behaviour can be observed: an
-  endpoint, a component), as high as possible and existing ones first, and the plan names the
-  existing tests to follow. For a bug, the first test reproduces it. A new seam is asked as a
-  decision, and the implementer writes its tests at the seams of the plan.
-- **A bigger one** (several behaviours that could each ship alone, or more than about 500
-  lines) is split into vertical slices: small changes through every layer that each work on
-  their own. Once you approve the user stories and the slices, each slice covering some of
-  the stories and every story covered, the issue gets a spec comment (`<!-- patufet:spec -->`:
-  problem, solution, stories, decisions, testing decisions, out of scope) and each slice
-  becomes a sub-issue with its blockers (`gh issue create --parent --blocked-by`) and a plan of
-  its own. A slice's plan repeats the stories it covers and the decisions it needs, and names
-  files only where a decision fixes them, because the implementer reads only that plan, and
-  the code changes while earlier slices are merged.
+A change that fits one PR gets a plan with the acceptance criteria, the tests and a
+`### Decisions` section, so the implementer does not stop on them. The tests go through as few
+seams as possible (the public interfaces where the behaviour can be observed: an endpoint, a
+component), as high as possible and existing ones first, and the plan names the existing tests
+to follow. For a bug, the first test reproduces it. A new seam is asked as a decision, and the
+implementer writes its tests at the seams of the plan. Only on your explicit confirmation does
+it post the plan (with the `<!-- patufet:plan -->` marker) and add the ready label
+(`ready-to-implement`, or the `label-ready` of the caller). Run again after `to-refine`, it
+starts from the implementer's question.
 
-Only on your explicit confirmation does it post the plans (with the `<!-- patufet:plan -->`
-marker) and add the ready label (`ready-to-implement`, or the `label-ready` of the caller),
-on a split only to the slices without blockers. When you merge a slice, you add the label to
-the slices it unblocked; the parent issue shows them. Run again after `to-refine`, it starts
-from the implementer's question. The rounds adapt the method of Matt Pocock's
-[`grilling`](https://github.com/mattpocock/skills) skill, the spec his `to-spec`, the slices his
-`to-tickets` and the tests his `tdd` (MIT).
+A bigger change (several behaviours that could each ship alone, or more than about 500 lines)
+goes on to `templates/.claude/commands/split-issue.md`, in the same conversation; you can also
+run `/split-issue <n>` directly. It is a command of its own so that the small issues, the common
+case, do not carry its steps. It lists the user stories and splits the change into vertical
+slices, small changes through every layer that each work on their own, each covering some of
+the stories, every story covered. Once you approve them, the issue gets a spec comment
+(`<!-- patufet:spec -->`: problem, solution, stories, decisions, testing decisions, out of scope)
+and each slice becomes a sub-issue with its blockers (`gh issue create --parent --blocked-by`)
+and a plan of its own. A slice's plan repeats the stories it covers and the decisions it needs,
+and names files only where a decision fixes them, because the implementer reads only that
+plan, and the code changes while earlier slices are merged. Only the slices without blockers get
+the ready label; when you merge a slice, you label the slices it unblocked, which the parent
+issue shows. `/plan-issue` on a slice plans it like any issue, with the parent's spec as
+context.
 
-`bootstrap.sh` does not overwrite an existing copy, so a new version of the command reaches
+The rounds adapt the method of Matt Pocock's [`grilling`](https://github.com/mattpocock/skills)
+skill, the spec his `to-spec`, the slices his `to-tickets` and the tests his `tdd` (MIT).
+
+`bootstrap.sh` does not overwrite an existing copy, so a new version of these commands reaches
 an adopted repository only when you copy it there.
 
 ## `/retro`
