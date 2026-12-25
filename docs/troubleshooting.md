@@ -77,8 +77,8 @@ the model not to launch subagents.
 **A comment says "Claude's usage limit was reached".**
 The account behind the token has used up its limit (for example, the 5-hour one of a subscription),
 so the run stopped before finishing. Nothing is wrong with the change. The comment includes the
-message of Claude Code, which usually says when the limit resets. After that, re-run the job it
-names: a review that ends in `pass` removes `needs-human-review`. For `implement`, remove `blocked`
+message of Claude Code, which usually says when the limit resets. After that, re-run the job
+that stopped: a review that ends in `pass` removes `needs-human-review`. For `implement`, remove `blocked`
 by hand. Until the limit resets, every other stage of that account stops too.
 
 **`needs-human-review` with "review cycle N produced no verdict".**

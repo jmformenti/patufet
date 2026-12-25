@@ -21,7 +21,8 @@ CONTRIBUTING or README if present; default to English and Conventional Commits).
   GitHub rejects the push. If the plan has a `### To do by hand` section, copy it into the PR
   description. If the change needs a workflow edit that the plan does not list there, add it
   yourself to a `### To do by hand` section of the PR description, with the exact diff. Neither
-  case is an open question nor keeps the PR in draft.
+  case is an open question nor keeps the PR in draft, unless a test cannot pass without that
+  edit: then follow the open question path below, with the diff in the draft PR.
 
 ## Test first
 
@@ -31,6 +32,9 @@ Build the plan one behaviour at a time, in red → green cycles:
 2. Write only the code that makes it pass, and run the test again. Do not anticipate later
    behaviours.
 3. When it is green, go on to the next behaviour.
+
+If this runner cannot run a test (a missing tool or service), write it anyway and say so in the
+PR, as in the verification below.
 
 - Write the tests the plan lists, where it says. If it lists none, test each new behaviour
   through the public interface it changes (an endpoint, a component, a public function), never

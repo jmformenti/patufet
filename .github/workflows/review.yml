@@ -237,6 +237,7 @@ jobs:
         env:
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           CYCLE: ${{ steps.context.outputs.cycle }}
+          VERDICT: ${{ steps.verdict.outputs.verdict }}
         run: '"$TPL_DIR/scripts/diff-coverage.sh" "$RUNNER_TEMP/patufet-diff/index.json" "$EXECUTION_FILE" "$PR_NUMBER" "$CYCLE" >> "$GITHUB_OUTPUT"'
 
       - name: Summary

@@ -26,7 +26,7 @@ README before the files go.
 ## 3. Remove the files
 
 ```bash
-git rm -r .github/workflows/patufet.yml .github/workflows/patufet-mention.yml \
+git rm -r --ignore-unmatch .github/workflows/patufet.yml .github/workflows/patufet-mention.yml \
           .github/patufet .claude/commands/plan-issue.md .claude/commands/split-issue.md \
           .claude/commands/retro.md
 ```

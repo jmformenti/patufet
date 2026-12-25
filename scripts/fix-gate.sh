@@ -53,7 +53,7 @@ case "$mode" in
     if [ "$head" != "$STARTED_SHA" ]; then
       echo "The PR moved from ${STARTED_SHA:0:7} to ${head:0:7}: the push starts a new review."
     elif limit=$("$here/usage-limit.sh" "${CLAUDE_EXECUTION_FILE:-}") && [ -n "$limit" ]; then
-      hand_over "⚠️ patufet: fix-review did not finish and pushed nothing. $limit Once the limit resets, re-run the \`fix-review\` job of ${RUN_URL:-this run}"
+      hand_over "⚠️ patufet: the automatic fix did not finish and pushed nothing. $limit Once the limit resets, re-run its job of ${RUN_URL:-this run}"
     else
       hand_over "⚠️ patufet: fix-review ended without pushing a change, so no new review starts. Its comments on this PR, if any, say why. Manual review needed. See ${RUN_URL:-the run log}"
     fi
