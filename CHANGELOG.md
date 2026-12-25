@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Feat: when a run stops because the usage limit of the Claude account was reached, the comment
+  on the pull request or the issue says so, with the message of Claude Code (which gives the
+  reset time) and the job to re-run. Before, a review only said "produced no verdict", with a
+  second comment about the parts of the diff not read, which is no longer posted in that case.
 - Fix: `/plan-issue` and `/split-issue` keep changes to `.github/workflows/` out of the
   implementer's work. Its token has no `workflows` permission, so a plan with such a change
   ended in a draft pull request that was never reviewed. The plan now lists it in a

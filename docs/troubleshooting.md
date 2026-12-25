@@ -74,6 +74,13 @@ Happened with the `code-review` plugin: it spawns parallel subagents and in non-
 CI mode the main turn ends before they report. The template uses a direct prompt and tells
 the model not to launch subagents.
 
+**A comment says "Claude's usage limit was reached".**
+The account behind the token has used up its limit (for example, the 5-hour one of a subscription),
+so the run stopped before finishing. Nothing is wrong with the change. The comment includes the
+message of Claude Code, which usually says when the limit resets. After that, re-run the job it
+names: a review that ends in `pass` removes `needs-human-review`. For `implement`, remove `blocked`
+by hand. Until the limit resets, every other stage of that account stops too.
+
 **`needs-human-review` with "review cycle N produced no verdict".**
 Neither structured output nor a marker comment of that cycle was found: the model did not
 follow the output contract (often a `max-turns` exhaustion; the job summary shows the turns).

@@ -33,7 +33,12 @@ fi
 verdict=$("$here/read-verdict.sh" e2e "$repo" "$pr" "run=$run_key")
 echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
 if [ -z "$verdict" ] || [ "${CLAUDE_OUTCOME:-}" != "success" ]; then
-  gh pr comment "$pr" --body "⚠️ patufet: the live e2e run produced no verdict (outcome: ${CLAUDE_OUTCOME:-unknown}). Manual check needed. See ${RUN_URL:-the run log}"
+  limit=$("$here/usage-limit.sh" "$CLAUDE_EXECUTION_FILE")
+  if [ -n "$limit" ]; then
+    gh pr comment "$pr" --body "⚠️ patufet: the live e2e run did not finish. $limit The pull request has not been tested: once the limit resets, re-run the \`e2e\` job of ${RUN_URL:-this run}"
+  else
+    gh pr comment "$pr" --body "⚠️ patufet: the live e2e run produced no verdict (outcome: ${CLAUDE_OUTCOME:-unknown}). Manual check needed. See ${RUN_URL:-the run log}"
+  fi
   exit 1
 fi
 
