@@ -50,7 +50,12 @@ case "$(field reason)" in
     echo "The PR has moved on from ${HEAD_SHA:0:7} to ${head:0:7}; the review of the new commit sets the state." ;;
   no-verdict)
     gh pr edit "$pr" --add-label "$LABEL_NHR"
-    gh pr comment "$pr" --body "⚠️ patufet: review cycle $cycle produced no verdict. Manual review needed. See ${RUN_URL:-the run log}"
+    limit=$("$here/usage-limit.sh" "$CLAUDE_EXECUTION_FILE")
+    if [ -n "$limit" ]; then
+      gh pr comment "$pr" --body "⚠️ patufet: review cycle $cycle did not finish. $limit The pull request has not been reviewed: once the limit resets, re-run the \`review\` job of ${RUN_URL:-this run}"
+    else
+      gh pr comment "$pr" --body "⚠️ patufet: review cycle $cycle produced no verdict. Manual review needed. See ${RUN_URL:-the run log}"
+    fi
     exit 1 ;;
   forced-fail)
     echo "::warning::The reviewer returned 'pass' on a failed CI; the verdict is forced to 'fail'"

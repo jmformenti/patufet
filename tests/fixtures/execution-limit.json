@@ -1,0 +1,6 @@
+[
+  {"type": "system", "subtype": "init"},
+  {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": 1798204200, "rateLimitType": "five_hour"}},
+  {"type": "assistant", "message": {"model": "<synthetic>", "content": [{"type": "text", "text": "You've hit your 5-hour limit · resets 1:10pm (UTC)"}]}, "error": "rate_limit", "api_error_status": 429, "api_error": "usage_limit_reached"},
+  {"type": "result", "subtype": "success", "is_error": true, "num_turns": 1, "duration_ms": 239, "total_cost_usd": 0, "permission_denials": [], "api_error_status": 429, "api_error": "usage_limit_reached", "result": "You've hit your 5-hour limit · resets 1:10pm (UTC)"}
+]

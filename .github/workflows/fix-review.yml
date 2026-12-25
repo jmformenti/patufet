@@ -204,6 +204,7 @@ jobs:
           STARTED_SHA: ${{ github.event.pull_request.head.sha }}
           LABEL_NHR: ${{ inputs.label-needs-human-review }}
           REVIEWER: ${{ inputs.human-reviewer }}
+          CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: '"$TPL_DIR/scripts/fix-gate.sh" after "$PR_NUMBER"'
 

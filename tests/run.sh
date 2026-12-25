@@ -319,6 +319,19 @@ pr_at() { jq -n --arg head "$1" --argjson labels "${2:-[]}" '{headRefOid: $head,
 calls() { grep -E "^gh (pr|label) (edit|comment|create)" "$GH_STUB_LOG" || true; }
 outputs() { tr '\n' ' ' < "$work/out"; }
 
+echo "# usage-limit.sh"
+limit_said="Claude's usage limit was reached (\"You've hit your 5-hour limit · resets 1:10pm (UTC)\")."
+limit_of() { jq -n --argjson r "$1" '[{type: "assistant", message: {content: [{type: "text", text: "usage_limit_reached"}]}}, ({type: "result"} + $r)]' > "$work/limit.json"; "$s/usage-limit.sh" "$work/limit.json"; }
+eq "usage limit: the cause and the reset time" "$limit_said" "$("$s/usage-limit.sh" "$fx/execution-limit.json")"
+eq "a normal run: nothing" "" "$("$s/usage-limit.sh" "$fx/execution.json")"
+eq "another API error: nothing" "" "$(limit_of '{"is_error": true, "api_error_status": 500, "result": "Internal error"}')"
+eq "a run that only talks about limits: nothing" "" "$(limit_of '{"is_error": false, "result": "You have hit your limit"}')"
+eq "an API rate limit counts" "Claude's usage limit was reached (\"slow down\")." "$(limit_of '{"is_error": true, "api_error_status": 429, "result": "slow down"}')"
+eq "the message cannot mention anyone nor break the line" "Claude's usage limit was reached (\"a bob b\")." "$(limit_of '{"is_error": true, "api_error_status": 429, "result": "a\n @bob\nb"}')"
+eq "no execution file: nothing" "" "$("$s/usage-limit.sh" "")$("$s/usage-limit.sh" "$work/missing.json")"
+echo '{' > "$work/limit.json"
+eq "an unreadable file: nothing" "" "$("$s/usage-limit.sh" "$work/limit.json")"
+
 echo "# apply-review-verdict.sh"
 arv() {  # arv <head sha> <structured> <ci state> [execution file]; prints "rc=<code>"
   pr_at "$1"; : > "$GH_STUB_LOG"; : > "$work/out"
@@ -352,6 +365,11 @@ eq "the action did not run: the job fails" "rc=1" "$(arv abcdef1234 '{"verdict":
 eq "the action did not run: no label, no comment, no output" "" "$(calls)$(outputs)"
 has "the action did not run: says so" "::error::The Claude action did not finish" "$(cat "$work/log")"
 
+eq "usage limit: the job fails" "rc=1" "$(arv abcdef1234 '' success "$fx/execution-limit.json")"
+eq "usage limit: needs-human-review and the cause" "gh pr edit 7 --add-label NHR
+gh pr comment 7 --body ⚠️ patufet: review cycle 9 did not finish. $limit_said The pull request has not been reviewed: once the limit resets, re-run the \`review\` job of https://run" "$(calls)"
+eq "usage limit: nothing follows" "verdict= next-stage= needs-human=true reason=no-verdict " "$(outputs)"
+
 echo "# apply-e2e-verdict.sh"
 aev() {  # aev <head sha> <labels json> <structured> <claude outcome> [execution file]; prints "rc=<code>"
   pr_at "$1" "$2"; : > "$GH_STUB_LOG"; : > "$work/out"
@@ -381,6 +399,9 @@ lacks "a failed Claude step: not ready for merge" "Ready for" "$(calls)"
 eq "the action did not run: the job fails" "rc=1" "$(aev abcdef1234 '[]' '{"verdict":"pass","summary":"x"}' success "")"
 eq "the action did not run: no comment, no output" "" "$(calls)$(outputs)"
 
+eq "usage limit: the job fails" "rc=1" "$(aev abcdef1234 '[]' '' failure "$fx/execution-limit.json")"
+eq "usage limit: the comment gives the cause" "gh pr comment 7 --body ⚠️ patufet: the live e2e run did not finish. $limit_said The pull request has not been tested: once the limit resets, re-run the \`e2e\` job of https://run" "$(calls)"
+
 echo "# fix-gate.sh"
 gate() {  # gate <before|after> <head sha> <count>; prints "rc=<code>"
   pr_at "$2"; : > "$GH_STUB_LOG"; : > "$work/out"
@@ -400,6 +421,11 @@ eq "after: the agent pushed → nothing to do" "rc=0" "$(gate after fedcba9876)"
 eq "after: the agent pushed → nothing labelled" "" "$(calls)"
 eq "after: nothing pushed → still a success" "rc=0" "$(gate after abcdef1234)"
 eq "after: nothing pushed → needs-human-review and a mention" $'gh pr edit 7 --add-label NHR\ngh pr comment 7 --body ⚠️ patufet: fix-review ended without pushing a change, so no new review starts. Its comments on this PR, if any, say why. Manual review needed. See https://run @ana' "$(calls)"
+eq "after: usage limit → a success" "rc=0" "$(CLAUDE_EXECUTION_FILE="$fx/execution-limit.json" gate after abcdef1234)"
+eq "after: usage limit → needs-human-review and the cause" "gh pr edit 7 --add-label NHR
+gh pr comment 7 --body ⚠️ patufet: the automatic fix did not finish and pushed nothing. $limit_said Once the limit resets, re-run its job of https://run @ana" "$(calls)"
+eq "after: usage limit, but the agent pushed → nothing to do" "rc=0" "$(CLAUDE_EXECUTION_FILE="$fx/execution-limit.json" gate after fedcba9876)"
+eq "after: usage limit, but the agent pushed → nothing labelled" "" "$(calls)"
 pr_at abcdef1234; : > "$GH_STUB_LOG"
 GH_STUB_PR_VIEW="$work/pr.json" GH_STUB_LABELS="" STARTED_SHA=abcdef1234 LABEL_NHR=NHR "$s/fix-gate.sh" after 7 > /dev/null 2>&1
 has "after: a missing needs-human-review label is created first" "gh label create NHR --color 5319E7" "$(cat "$GH_STUB_LOG")"
@@ -518,6 +544,11 @@ eq "Bash parts too large together for the output do not count" "read=0 total=6 "
 eq "no execution file: nothing reported" "" "$("$s/diff-coverage.sh" "$idx" "$work/missing.json" 7 3)"
 eq "an empty index: nothing reported" "" "$("$s/diff-coverage.sh" "$work/sec-fail/index.json" "$work/exec.json" 7 3 | grep -v '^read=0$\|^total=0$')"
 eq "no execution file: no comment" "" "$(cat "$GH_STUB_LOG")"
+cp "$fx/execution-limit.json" "$work/exec.json"
+eq "usage limit: counted, nothing read" "read=0" "$(cov 7 3 | cut -d' ' -f1)"
+eq "usage limit: no second comment" "" "$(calls)"
+VERDICT=pass cov 7 3 > /dev/null
+has "usage limit after the report was posted: the parts not read are still named" 'gh pr comment 7 --body ℹ️ patufet: review cycle 3 read 0 of 6 parts of the diff.' "$(calls)"
 
 echo "# detect-pr-ci.sh"
 ci="$work/ci-repo"
@@ -592,6 +623,7 @@ mkdir -p "$repo/.github/workflows"
   [ "$(grep -c 'language: "ca"$' "$caller")" = 2 ] && echo "ok   language filled in" || echo "FAIL language filled in"
   grep -qx '      e2e: true' "$caller" && echo "ok   e2e stage turned on" || echo "FAIL e2e stage turned on"
   [ -f .github/patufet/e2e-up.sh ] && echo "ok   e2e hooks copied" || echo "FAIL e2e hooks copied"
+  [ -f .claude/commands/plan-issue.md ] && [ -f .claude/commands/split-issue.md ] && [ -f .claude/commands/retro.md ] && echo "ok   the three commands copied" || echo "FAIL the three commands copied"
   grep -q 'label create pass' "$GH_STUB_LOG" && echo "FAIL existing label recreated" || echo "ok   existing label left untouched"
   [ "$(grep -c 'label create' "$GH_STUB_LOG")" = 7 ] && echo "ok   7 missing labels created" || echo "FAIL 7 missing labels created"
   # the owner edits the caller, then re-runs the bootstrap with other options
@@ -642,6 +674,9 @@ lacks "no other stage lifts the restriction" "restrict_untrusted_prs" "$(cat "$r
 has "review cuts the diff into parts for the prompt" 'scripts/diff-section.sh" "$GITHUB_REPOSITORY" "$PR_NUMBER" "$RUNNER_TEMP/patufet-diff" > "$RUNNER_TEMP/diff_section.md"' "$(cat "$wf_review")"
 has "review renders the diff section" 'TPL_diff_section="$(cat "$RUNNER_TEMP/diff_section.md")"' "$(cat "$wf_review")"
 has "the reviewer may read the parts outside the checkout" '--add-dir ${{ runner.temp }}/patufet-diff' "$(cat "$wf_review")"
+has "fix-review can tell a usage limit" 'CLAUDE_EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}' "$(cat "$root/.github/workflows/fix-review.yml")"
+eq "implement tells a usage limit in both of its failure comments" 2 "$(grep -c 'scripts/usage-limit.sh" "$EXECUTION_FILE"' "$root/.github/workflows/implement.yml")"
+has "the count of parts read knows the verdict" 'VERDICT: ${{ steps.verdict.outputs.verdict }}' "$(sed -n '/id: coverage/,/diff-coverage.sh/p' "$wf_review")"
 has "review counts the parts read" 'scripts/diff-coverage.sh" "$RUNNER_TEMP/patufet-diff/index.json" "$EXECUTION_FILE" "$PR_NUMBER" "$CYCLE"' "$(cat "$wf_review")"
 has "the coverage is in the job summary" '"Diff read: ${DIFF_READ:-?} of ${DIFF_TOTAL:-?} parts"' "$(cat "$wf_review")"
 has "fix-review checks that the agent pushed" 'scripts/fix-gate.sh" after "$PR_NUMBER"' "$wf_fix"
@@ -728,6 +763,7 @@ done
 echo "# prompts ↔ workflows ↔ docs"
 for stage in implement fix-review; do
   has "$stage: the agent reproduces CI" 'the steps of the CI workflows' "$(tr '\n' ' ' < "$root/prompts/$stage.md")"
+  has "$stage: the agent does not touch the workflows" 'Do not modify anything in `.github/workflows/`' "$(cat "$root/prompts/$stage.md")"
 done
 for stage in implement review fix-review e2e; do
   wf="$root/.github/workflows/$stage.yml"

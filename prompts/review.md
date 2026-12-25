@@ -24,7 +24,12 @@ Review the whole diff looking at:
 - Correctness: bugs, edge cases, regressions.
 - Compliance with the repository's documented conventions (CLAUDE.md, CONTRIBUTING, README):
   architecture layers, naming, language of user-facing strings, etc.
-- Tests: new logic without coverage must be reported (by reading, not by running anything).
+- Tests: new logic without coverage must be reported (by reading, not by running anything), and
+  so must a bug fix without a test that reproduces the bug. Also report tests that cannot fail
+  (the expected value is computed the way the code computes it, or nothing is asserted), tests
+  of internals (private methods, internal state, mocks of the code's own collaborators) instead
+  of behaviour through a public interface, and mocks that behave unlike the real dependency.
+  When the plan lists the tests to write, check that they are there.
 - Security: authorization checks, secrets handling, input validation.
 
 ## If the Scope section above says that CI failed

@@ -79,6 +79,11 @@ label is `pass` (or `needs-human-review` after the cycle limit, which mentions y
 reviewer). With the e2e stage enabled, `pass` also runs the live test. Open the PR on
 GitHub: its label tells you where it is.
 
+An issue too big for one PR is split first: `/plan-issue` goes on to `/split-issue`, which
+proposes vertical slices, small changes that each work on their own. Once you approve them, it
+creates them as sub-issues with their blockers, each with its own plan, and labels only the
+ones that are not blocked. When you merge a slice, label the slices it unblocked.
+
 A draft PR and the issue labelled `to-refine` mean the implementer has a question: answer
 it by running `/plan-issue 42` again, which starts from that question and updates the plan;
 the implementer resumes from the draft. When the label is `pass` and CI is green, you merge.
@@ -120,7 +125,7 @@ Then:
 
 | Step | Trigger | Who | Result |
 |---|---|---|---|
-| Plan | you, `/plan-issue N` locally | Claude Code + you | comment `<!-- patufet:plan -->` + label `ready-to-implement` |
+| Plan | you, `/plan-issue N` locally | Claude Code + you | comment `<!-- patufet:plan -->` + label `ready-to-implement`; a big issue becomes sub-issues, each with its own plan |
 | Implement | label `ready-to-implement` | `implement.yml` | branch `agent/issue-N`, tests green, PR with `Closes #N` — or draft PR + `to-refine` when it has a question |
 | Review | PR opened / pushed / ready | `review.yml` | waits for the CI of the commit, then inline comments and one report comment; the workflow sets the label `pass` / `warning` / `fail` from Claude's verdict; a red CI is always `fail` |
 | Fix | verdict `warning` / `fail`, in the review's own run (`needs:`); or you add that label | `fix-review.yml` | fixes pushed to the PR branch → review again (max `max-review-cycles`, then `needs-human-review`; also when it pushes nothing) |
@@ -129,6 +134,11 @@ Then:
 
 Review, fix and e2e are jobs of one reusable workflow, `pull-request.yml`: your caller has two
 jobs, `implement` and `pull-request`.
+
+Every few merged PRs, run `/retro` from Claude Code. It reads the review reports of the latest
+PRs and proposes the checks, review rules or docs that would stop the same problems coming
+back; each proposal you accept becomes an issue. See
+[docs/customization.md](docs/customization.md#retro).
 
 The full state machine, markers and concurrency rules: [docs/architecture.md](docs/architecture.md).
 

@@ -269,3 +269,29 @@ patufet knows no technology, and one input per language would never cover tools 
 path is fixed because `uses:` takes no expression. It is the PR's version only where the PR's
 code runs anyway (fix-review for trusted authors, e2e). `java-version` / `node-version` were
 deprecated in v1.10.0 and removed in v1.11.0, once the consumers had moved.
+
+## 14. Matt Pocock's flow, adapted: small issues, tests first, retro
+
+**Context.** Big issues cost more review. In the 28 PRs Claude opened in three consumers from
+September to December 2026, 5 of the 6 largest (850 to 1,460 changed lines) needed 3 to 5
+review cycles, and 17 of the 18 under 450 lines needed 1 or 2. Matt Pocock's skills
+(github.com/mattpocock/skills, MIT) write a spec with user stories and agreed test seams
+(`to-spec`), split the work into vertical slices (`to-tickets`), build it test first (`tdd`) and
+turn the mistakes that come back into checks and rules (`retro`). **Decision.** patufet adapts the methods in its own words, with
+credit, as it did with `grilling` in v1.9.0, and does not call the skills. They are not in the
+consumer repositories, their names change, they need a setup of their own, and `to-tickets`
+labels its tickets `ready-for-agent` without a plan. `/plan-issue` hands an issue that does not
+fit one PR to `/split-issue`, which splits it into sub-issues with native blockers, each with a
+self-contained plan, since the implementer reads only its own plan. The split is a command of
+its own so that the common case, a small issue, does not carry its steps: in one file the
+command had grown to 1,355 words. Every plan names the test seams, agreed with the person
+because the implementer in CI cannot ask. The implement prompt works red → green. `/retro` is a
+local command: it proposes changes to the environment from the review reports and applies
+none. **Rejected.**
+Starting the next slice automatically when one is merged: a label set with `GITHUB_TOKEN`
+starts nothing (decision 11), so it needs a job on `issues: closed` that calls implement. It
+waits until the manual way has proved itself. The integration branch of Matt's
+`implement-spec`: it ends in one big PR, the review this decision avoids. His `code-review` with
+parallel sub-agents: see decision 6. **Consequences.** The person who merges a slice also
+starts the next ones. A new version of the commands reaches an adopted repository only when it
+is copied there.

@@ -6,7 +6,7 @@
 #
 # What it does (idempotent, never modifies an existing file):
 #   1. copies the caller workflows, the prompt extension files, the e2e hooks
-#      (only with --with-e2e) and the /plan-issue command;
+#      (only with --with-e2e) and the /plan-issue, /split-issue and /retro commands;
 #   2. fills in --reviewer / --language / --ref in the caller workflows it has
 #      just created (an existing caller is left exactly as it is), and warns when
 #      no workflow runs CI on pull requests;
@@ -107,6 +107,8 @@ copy .github/workflows/patufet-mention.yml
 copy .github/patufet/implement.md
 copy .github/patufet/review.md
 copy .claude/commands/plan-issue.md
+copy .claude/commands/split-issue.md
+copy .claude/commands/retro.md
 if $with_e2e; then
   copy .github/patufet/e2e.md
   copy .github/patufet/e2e-up.sh

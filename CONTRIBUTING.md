@@ -79,5 +79,8 @@ git tag -f v1 "$previous" && git push -f origin v1
 ## Pending ideas
 
 - Distribute `/plan-issue` as a Claude Code plugin instead of a copied file.
+- Start the next slices automatically when the PR of a slice is merged: a job on `issues: closed`
+  that finds the sub-issues it unblocked and calls implement for them, since a label set with
+  `GITHUB_TOKEN` starts nothing (decision 11).
 - A scheduled smoke test: a sandbox repository that runs one trivial issue through the whole
   flow before `v1` moves.

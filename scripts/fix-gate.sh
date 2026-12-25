@@ -17,6 +17,7 @@
 #     LABEL_NHR     needs-human-review label
 #     REVIEWER      login to mention (may be empty)
 #     RUN_URL       link to this run, for the comment (after)
+#     CLAUDE_EXECUTION_FILE   execution file of the action, to tell a usage limit (after; may be empty)
 #   before appends state=<moved|limit|fix> to $GITHUB_OUTPUT.
 set -euo pipefail
 
@@ -51,6 +52,8 @@ case "$mode" in
   after)
     if [ "$head" != "$STARTED_SHA" ]; then
       echo "The PR moved from ${STARTED_SHA:0:7} to ${head:0:7}: the push starts a new review."
+    elif limit=$("$here/usage-limit.sh" "${CLAUDE_EXECUTION_FILE:-}") && [ -n "$limit" ]; then
+      hand_over "⚠️ patufet: the automatic fix did not finish and pushed nothing. $limit Once the limit resets, re-run its job of ${RUN_URL:-this run}"
     else
       hand_over "⚠️ patufet: fix-review ended without pushing a change, so no new review starts. Its comments on this PR, if any, say why. Manual review needed. See ${RUN_URL:-the run log}"
     fi

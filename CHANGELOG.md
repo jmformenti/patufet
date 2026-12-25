@@ -2,6 +2,49 @@
 
 ## Unreleased
 
+- Feat: when a run stops because the usage limit of the Claude account was reached, the comment
+  on the pull request or the issue says so, with the message of Claude Code (which gives the
+  reset time) and the job to re-run. Before, a review only said "produced no verdict", with a
+  second comment about the parts of the diff not read, which is no longer posted in that case.
+- Fix: `/plan-issue` and `/split-issue` keep changes to `.github/workflows/` out of the
+  implementer's work. Its token has no `workflows` permission, so a plan with such a change
+  ended in a draft pull request that was never reviewed. The plan now lists it in a
+  `### To do by hand` section, with the exact diff, for a person to push. Copy both commands
+  into an adopted repository by hand. The implementer copies that section into the pull request
+  description, or writes it if the plan missed the change, and opens the pull request ready for
+  review; fix-review leaves such a change as a comment with the diff.
+- Fix: `/plan-issue` and `/split-issue` no longer trigger a permission prompt when they post
+  the plan and add the ready label. A generic approval of the plan (such as "Start the plan"
+  from a plan sidebar) did not authorize, for Claude Code's auto mode, an action that starts
+  the automatic implementation. Now such an approval only accepts the plan, and the command
+  asks one explicit question naming the posting and the label before doing them. Copy the
+  new `.claude/commands/plan-issue.md` and `split-issue.md` into an adopted repository by
+  hand.
+- Feat: the implementer works test first. It builds one behaviour at a time, with a failing test
+  before the code that makes it pass, writes the tests the plan lists, starts a bug fix with a
+  test that reproduces the bug, and commits only with green tests. The review also reports
+  tests that cannot fail, tests of internals instead of behaviour, mocks unlike the real
+  dependency and a bug fix without a test that reproduces it. fix-review and fix-e2e reproduce a
+  reported bug with a test before fixing it.
+- Feat: `/plan-issue` keeps pull requests small. After settling the decisions it checks the
+  size with you. Every plan now lists the acceptance criteria and the tests, at as few and as
+  high seams as possible, existing ones first, with the existing tests to follow; a new seam
+  is asked as a decision.
+- Feat: `/split-issue`, a new command copied by the bootstrap, which `/plan-issue` goes on to
+  when an issue does not fit one PR (it can also be run directly). It lists the user stories
+  and splits the change into vertical slices, created as sub-issues with their blockers
+  (`gh issue create --parent --blocked-by`), each covering some of the stories and with a
+  self-contained plan; the parent issue gets a `<!-- patufet:spec -->` comment. Only the slices
+  without blockers get the ready label; when you merge one, you label the slices it unblocked.
+  Copy the new `.claude/commands/plan-issue.md` and `split-issue.md` into an adopted repository
+  by hand.
+- Feat: `/retro`, a new command copied by the bootstrap. It reads the review reports, CI
+  failures and implementer questions of the last merged PRs of the flow and proposes the
+  cheapest change that stops each problem that comes back: an automated check, a rule in
+  `.github/patufet/review.md`, a line in `.github/patufet/implement.md` or `CLAUDE.md`, or a
+  question for `/plan-issue`. Each accepted proposal becomes an issue. To use it in an adopted
+  repository, copy `.claude/commands/retro.md` there.
+
 ## v1.11.0 — 2026-11-21
 
 - **Breaking**: `java-version` and `node-version` are removed from `implement`, `fix-review` and

@@ -11,6 +11,7 @@
 # apply-review-verdict.sh already says there is no verdict.
 #
 # Usage: diff-coverage.sh <index.json> <execution-file> [<pr> <cycle>]
+#   Environment: VERDICT   verdict that was applied; empty when there was none
 # Prints "read=X" and "total=Y" on stdout (GITHUB_OUTPUT format).
 set -euo pipefail
 
@@ -18,6 +19,7 @@ index="${1:?usage: diff-coverage.sh <index.json> <execution-file> [<pr> <cycle>]
 exec_file="${2:-}"
 pr="${3:-}"
 cycle="${4:-}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ ! -s "$index" ] || [ -z "$exec_file" ] || [ ! -f "$exec_file" ]; then
   exit 0
@@ -57,7 +59,10 @@ total=$(jq -r .total <<< "$result")
 echo "read=$read"
 echo "total=$total"
 
-if [ -n "$pr" ] && [ "$read" -lt "$total" ]; then
+# A run stopped by the usage limit before its verdict has its own comment
+# (apply-review-verdict.sh)
+if [ -n "$pr" ] && [ "$read" -lt "$total" ] \
+  && { [ -n "${VERDICT:-}" ] || [ -z "$("$here/usage-limit.sh" "$exec_file")" ]; }; then
   missing=$(jq -r '.missing | map("`" + gsub("[`\r\n]"; "_") + "`") | if length > 20 then (.[:20] | join(", ")) + ", …" else join(", ") end' <<< "$result")
   gh pr comment "$pr" --body "ℹ️ patufet: review cycle $cycle read $read of $total parts of the diff. Not read: $missing. The verdict does not take them into account: check those files by hand." \
     > /dev/null || echo "::warning::Could not comment the diff coverage on PR #$pr" >&2
