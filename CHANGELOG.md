@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix: `/plan-issue` and `/split-issue` keep changes to `.github/workflows/` out of the
+  implementer's work. Its token has no `workflows` permission, so a plan with such a change
+  ended in a draft pull request that was never reviewed. The plan now lists it in a
+  `### To do by hand` section, with the exact diff, for a person to push. Copy both commands
+  into an adopted repository by hand.
 - Fix: `/plan-issue` and `/split-issue` no longer trigger a permission prompt when they post
   the plan and add the ready label. A generic approval of the plan (such as "Start the plan"
   from a plan sidebar) did not authorize, for Claude Code's auto mode, an action that starts
