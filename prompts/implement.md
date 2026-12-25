@@ -17,6 +17,11 @@ CONTRIBUTING or README if present; default to English and Conventional Commits).
   (e.g. the backend changes, the translations, each group of components). Never commit a
   failing test. If the run is interrupted, the work is not lost and a later run can resume
   from the branch.
+- Do not modify anything in `.github/workflows/`: your token has no `workflows` permission, so
+  GitHub rejects the push. If the plan has a `### To do by hand` section, copy it into the PR
+  description. If the change needs a workflow edit that the plan does not list there, add it
+  yourself to a `### To do by hand` section of the PR description, with the exact diff. Neither
+  case is an open question nor keeps the PR in draft.
 
 ## Test first
 

@@ -729,6 +729,7 @@ done
 echo "# prompts ↔ workflows ↔ docs"
 for stage in implement fix-review; do
   has "$stage: the agent reproduces CI" 'the steps of the CI workflows' "$(tr '\n' ' ' < "$root/prompts/$stage.md")"
+  has "$stage: the agent does not touch the workflows" 'Do not modify anything in `.github/workflows/`' "$(cat "$root/prompts/$stage.md")"
 done
 for stage in implement review fix-review e2e; do
   wf="$root/.github/workflows/$stage.yml"

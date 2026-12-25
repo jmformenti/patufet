@@ -24,6 +24,10 @@ If the report says that a CI failure is unrelated to the diff (runner, network, 
 that point asks for no code change: leave it to the human reviewer. If nothing else is left to
 fix, do not commit or push.
 
+Do not modify anything in `.github/workflows/`: your token has no `workflows` permission, so
+GitHub rejects the push. If a point needs a change there, leave a comment on the PR with the
+exact diff for a person to push, and apply the other corrections.
+
 ## Before pushing
 
 Run the relevant tests and build: reproduce locally the steps of the CI workflows in
